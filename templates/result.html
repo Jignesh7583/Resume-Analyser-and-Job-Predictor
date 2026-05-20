@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Dashboard - MatchPredictor</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <nav class="navbar" style="justify-content: space-between;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <i class="ph-fill ph-target"></i>
+    <h1>MatchPredictor Pro</h1>
+  </div>
+  
+  <div style="display: flex; gap: 1rem; align-items: center;">
+    {% if current_user.is_authenticated %}
+      <span style="font-weight: 600; color: var(--text-main); margin-right: 10px;">
+        👋 Hi, {{ current_user.name.split(' ')[0] }}
+      </span>
+      <a href="/logout" class="btn-outline" style="padding: 8px 16px; font-size: 0.9rem;">Logout</a>
+    {% else %}
+      <a href="/login" style="color: var(--text-main); font-weight: 700; text-decoration: none;">Log In</a>
+      <a href="/register" class="btn-primary" style="padding: 8px 20px; font-size: 0.95rem; width: auto; box-shadow: none;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+  <div class="dashboard-container">
+    <a href="/" class="btn-outline" style="margin-bottom: 2rem; border: none; padding-left: 0; background: transparent;">
+      <i class="ph-bold ph-arrow-left"></i> Analyze Another Role
+    </a>
+
+    <div class="grid-2">
+      <div class="card card-gradient">
+        <div class="card-header">
+          <i class="ph-fill ph-medal"></i>
+          <h3>Compatibility Score</h3>
+        </div>
+        <div class="score-display">
+          <div class="score-number">{{ match.score }}%</div>
+          <div class="progress-bg">
+            <div class="progress-fill" style="width: {{ match.score }}%"></div>
+          </div>
+          <div class="score-detail">{{ match.note }}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <i class="ph-fill ph-chart-donut"></i>
+          <h3>Skill Distribution</h3>
+        </div>
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%; min-height: 250px;">
+          <canvas id="skillChart"></canvas>
+          <script id="chartData" type="application/json">{{ chart | tojson }}</script>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <i class="ph-fill ph-check-circle" style="color: #10b981;"></i>
+          <h3>Matched Skills <span style="background: var(--success-bg); color: var(--success-text); padding: 2px 10px; border-radius: 20px; font-size: 1rem; margin-left: 10px;">{{ match.matched|length }}</span></h3>
+        </div>
+        <div class="skill-container">
+          {% if match.matched %}
+            {% for skill in match.matched %}<span class="skill-badge matched">{{ skill }}</span>{% endfor %}
+          {% else %}
+            <p style="color: var(--text-muted); font-style: italic;">No matched skills found</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <i class="ph-fill ph-warning-circle" style="color: #ef4444;"></i>
+          <h3>Missing Skills <span style="background: var(--danger-bg); color: var(--danger-text); padding: 2px 10px; border-radius: 20px; font-size: 1rem; margin-left: 10px;">{{ match.missing_skills|length }}</span></h3>
+        </div>
+        <div class="skill-container">
+          {% if match.missing_skills %}
+            {% for skill in match.missing_skills %}<span class="skill-badge missing">{{ skill }}</span>{% endfor %}
+          {% else %}
+            <p style="color: var(--success-text); font-weight: 700; font-size: 1.1rem;">🎉 Perfect match! No missing skills.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="ph-fill ph-graduation-cap"></i>
+        <h3>Recommended Learning Paths</h3>
+      </div>
+      {% if courses %}
+        {% for skill, course_list in courses.items() %}
+          <div style="background: #f8fafc; padding: 10px 15px; border-radius: 8px; margin: 1.5rem 0 1rem; border-left: 4px solid var(--accent);">
+            <h4 style="color: var(--text-main); font-size: 1.1rem;">Target Skill: <span style="color: var(--accent);">{{ skill }}</span></h4>
+          </div>
+          <div class="grid-2" style="gap: 1.5rem; margin-bottom: 0;">
+            {% for course in course_list %}
+              <div class="list-item course-item">
+                <div class="item-title">{{ course.title }}</div>
+                <div class="meta-tags">
+                  <span class="meta-pill"><i class="ph-fill ph-monitor-play"></i> {{ course.platform }}</span>
+                  <span class="meta-pill"><i class="ph-fill ph-barbell"></i> {{ course.level }}</span>
+                  <span class="meta-pill">
+                    {% if course.free %}<i class="ph-bold ph-check" style="color: #10b981;"></i> Free{% else %}<i class="ph-bold ph-currency-dollar"></i> Paid{% endif %}
+                  </span>
+                </div>
+                <div style="margin-top: 15px;">
+                  <a href="{{ course.url }}" target="_blank" class="btn-outline" style="width: 100%;">View Course <i class="ph-bold ph-arrow-up-right"></i></a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="color: var(--text-muted); font-size: 1.1rem;">No courses needed. You have all required skills!</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="ph-fill ph-buildings"></i>
+        <h3>Active Job Postings ({{ companies.job_role }})</h3>
+      </div>
+      {% if companies and companies.companies %}
+        {% for company in companies.companies %}
+          <div class="list-item">
+            <div class="item-header">
+              <div>
+                <div class="item-title">{{ company.job_title }}</div>
+                <div class="item-subtitle">{{ company.company_name }}</div>
+              </div>
+              <a href="{{ company.apply_link }}" target="_blank" class="btn-outline">Apply Now <i class="ph-bold ph-arrow-right"></i></a>
+            </div>
+            <div class="meta-tags" style="margin-top: 15px;">
+              <span class="meta-pill"><i class="ph-fill ph-map-pin"></i> {{ company.location }}</span>
+              <span class="meta-pill" style="background: #ecfdf5; color: #065f46;"><i class="ph-fill ph-money"></i> {{ company.salary }}</span>
+              <span class="meta-pill"><i class="ph-fill ph-briefcase"></i> {{ company.contract_type }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align: center; padding: 3rem; background: #f8fafc; border-radius: var(--radius-md);">
+          <i class="ph-fill ph-magnifying-glass" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+          <p style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">No companies found matching this profile currently.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="ph-fill ph-chats-circle"></i>
+        <h3>AI Interview Preparation</h3>
+      </div>
+      <div style="border: 2px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden;">
+        {% if questions %}
+          {% for q in questions %}
+            <div class="question-row">
+              <div class="q-number">{{ loop.index }}</div>
+              <div class="q-text">{{ q }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="padding: 2rem; text-align: center; color: var(--text-muted);">No interview questions generated.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/chart.js') }}"></script>
+</body>
+</html>

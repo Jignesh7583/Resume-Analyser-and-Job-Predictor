@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analyzer & Job Match Predictor</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <nav class="navbar" style="justify-content: space-between;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <i class="ph-fill ph-target"></i>
+    <h1>MatchPredictor Pro</h1>
+  </div>
+  
+  <div style="display: flex; gap: 1rem; align-items: center;">
+    {% if current_user.is_authenticated %}
+      <span style="font-weight: 600; color: var(--text-main); margin-right: 10px;">
+        👋 Hi, {{ current_user.name.split(' ')[0] }}
+      </span>
+      <a href="/logout" class="btn-outline" style="padding: 8px 16px; font-size: 0.9rem;">Logout</a>
+    {% else %}
+      <a href="/login" style="color: var(--text-main); font-weight: 700; text-decoration: none;">Log In</a>
+      <a href="/register" class="btn-primary" style="padding: 8px 20px; font-size: 0.95rem; width: auto; box-shadow: none;">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h2>Optimize Your Application</h2>
+      <p>Upload your resume and the target job description to uncover skill gaps, find matching jobs, and get actionable interview insights.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div style="background: var(--danger-bg); color: var(--danger-text); padding: 1.2rem; border-radius: var(--radius-md); margin-bottom: 2rem; border: 2px solid var(--danger-border); font-weight: 600; display: flex; align-items: center; gap: 10px;">
+          <i class="ph-fill ph-warning-circle" style="font-size: 1.5rem;"></i>
+          {% for message in messages %}{{ message }}{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <form action="/analyze" method="POST" enctype="multipart/form-data" id="analyzeForm">
+        
+        <div style="margin-bottom: 2.5rem;">
+          <label class="form-label"><i class="ph-fill ph-file-pdf" style="color: var(--primary); margin-right: 8px;"></i> 1. Upload Resume (PDF/DOCX)</label>
+          <div class="dropzone">
+            <i class="ph-fill ph-cloud-arrow-up"></i>
+            <p style="font-size: 1.1rem; color: var(--text-main);"><strong>Click to browse</strong> or drag file here</p>
+            <span class="file-name" id="fileName">No file selected</span>
+            <input type="file" name="resume" id="resumeInput" accept=".pdf,.docx,.doc" required>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 2.5rem;">
+          <label class="form-label"><i class="ph-fill ph-briefcase" style="color: var(--primary); margin-right: 8px;"></i> 2. Target Job Description</label>
+          <textarea 
+            name="jd_text" 
+            class="jd-textarea" 
+            placeholder="Paste the complete job description here to analyze compatibility..."
+            rows="8" 
+            required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <i class="ph-bold ph-magic-wand"></i> Run AI Match Analysis
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+    <h3 style="color: var(--text-main); font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem;">Analyzing Profile...</h3>
+    <p style="color: var(--text-muted); font-size: 1.1rem;">Extracting skills, matching keywords, and finding real-time jobs.</p>
+  </div>
+
+  <script>
+    document.getElementById('resumeInput').addEventListener('change', function(e) {
+      const fileName = e.target.files[0]?.name || 'No file selected';
+      document.getElementById('fileName').textContent = fileName;
+      const dropzone = document.querySelector('.dropzone');
+      dropzone.style.borderColor = 'var(--primary)';
+      dropzone.style.background = 'var(--primary-light)';
+      dropzone.style.boxShadow = 'var(--shadow-md)';
+    });
+
+    document.getElementById('analyzeForm').addEventListener('submit', function() {
+      document.getElementById('loadingOverlay').classList.add('active');
+    });
+  </script>
+</body>
+</html>

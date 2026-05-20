@@ -1,0 +1,3 @@
+- [x] Add fpdf to requirements.txt
+- [x] Remove unused os import from utils.py
+- [x] Add error handling to save_report function in utils.py
