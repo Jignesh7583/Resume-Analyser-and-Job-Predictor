@@ -2,7 +2,7 @@ import requests
 import os
 
 # Using the same RapidAPI key you already have in resume_parser.py
-RAPIDAPI_KEY = "202affb9afmshd498ede4ed2839bp15c59ajsnd2a0fbc2f2e0"
+RAPIDAPI_KEY = os.getenv('RAPIDAPI_KEY')
 JSEARCH_API_URL = "https://jsearch.p.rapidapi.com/search"
 
 def get_companies_hiring(resume_data, jd_data, location="", num_results=10):

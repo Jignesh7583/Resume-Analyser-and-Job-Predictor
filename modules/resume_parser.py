@@ -6,7 +6,7 @@ import pdfplumber
 import docx2txt
 
 # RapidAPI Configuration
-RAPIDAPI_KEY = "b66c6d9767mshe61cdf11ab08807p131968jsnbf7eec99605a"
+RAPIDAPI_KEY2 = os.getenv('RAPIDAPI_KEY2') # Separate key for resume parsing to avoid hitting limits
 RAPIDAPI_HOST = "resume-parsing-api2.p.rapidapi.com"
 RAPIDAPI_URL = "https://resume-parsing-api2.p.rapidapi.com/processDocument"
 
@@ -92,7 +92,7 @@ def parse_resume(file):
         }
         
         headers = {
-            "x-rapidapi-key": RAPIDAPI_KEY,
+            "x-rapidapi-key": RAPIDAPI_KEY2,
             "x-rapidapi-host": RAPIDAPI_HOST,
             "Content-Type": "application/json"
         }
