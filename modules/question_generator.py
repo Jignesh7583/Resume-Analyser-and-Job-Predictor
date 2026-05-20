@@ -1,7 +1,7 @@
 import requests
 import os
 
-GEMINI_API_KEY = os.getenv(GEMINI_API_KEY) # Replace with your actual key
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY') # Replace with your actual key
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
 def generate_questions(resume, jd):
